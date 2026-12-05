@@ -40,7 +40,7 @@
   const byText = txt => {
     let best = null;
     for (const el of document.querySelectorAll('button, [role=button], div, span, a')) {
-      if (el.textContent.trim() !== txt || el.offsetParent === null) continue;
+      if (el.textContent.trim().toLowerCase() !== txt.toLowerCase() || el.offsetParent === null) continue;
       if (el.getBoundingClientRect().left < MAIN()) continue;
       if (!best || best.contains(el)) best = el;
     }
@@ -74,7 +74,7 @@
 
   // One full snap. Each stage is state-aware, so it also recovers if a previous run stalled midway.
   const once = async () => {
-    await clickUntil(findCapture, () => onPreview() || onList());
+    await clickUntil(() => (onPreview() || onList()) ? null : findCapture(), () => onPreview() || onList());
     await clickUntil(onPreview, onList);
     const before = count(NAME);
     await clickUntil(() => byText(NAME), () => count(NAME) > before, 6000, 400);
